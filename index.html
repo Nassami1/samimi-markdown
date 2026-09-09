@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dim">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>samimi Markdown — Paste to clean Markdown</title>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+  :root{
+    --paper:#FCF8F0;
+    --paper-2:#F3EBDD;
+    --panel:#FFFFFF;
+    --panel-2:#FFFEFB;
+    --ink:#15181B;
+    --ink-2:#2A3036;
+    --muted:#7A838E;
+    --line:#E9DDC9;
+    --line-strong:#D9CAB0;
+    --amber:#D98C2B;
+    --amber-2:#B8731F;
+    --moss:#1E2E28;
+    --moss-2:#2A443E;
+    --radius:18px;
+    --shadow:0 18px 40px rgba(21,24,27,.10), 0 2px 8px rgba(21,24,27,.06);
+    --code-bg:#0F1419;
+    --code-fg:#E6EAF0;
+    --topbar-bg:rgba(252,248,240,.86);
+  }
+  [data-theme="dim"]{
+    --paper:#080E13;
+    --paper-2:#111E27;
+    --panel:#111E28;
+    --panel-2:#13202C;
+    --ink:#EAF0F6;
+    --ink-2:#C7D2DE;
+    --muted:#8B98AA;
+    --line:#1B2E3D;
+    --line-strong:#234058;
+    --amber:#E9A84A;
+    --amber-2:#D98C2B;
+    --moss:#0F1F1A;
+    --moss-2:#143027;
+    --shadow:0 18px 40px rgba(0,0,0,.45), 0 2px 10px rgba(0,0,0,.35);
+    --code-bg:#070C10;
+    --code-fg:#E6EAF0;
+    --topbar-bg:rgba(8,14,19,.88);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:Vazirmatn, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    transition:background .2s, color .2s;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.30;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(217,140,43,.12), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(30,46,40,.10), transparent 60%);
+  }
+  a{color:inherit}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 20px; position:relative}
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    backdrop-filter:saturate(1.2) blur(10px);
+    background:var(--topbar-bg);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 0; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .mark{
+    width:40px; height:40px; border-radius:11px; display:grid; place-items:center;
+    background:var(--ink); color:var(--paper); font-weight:900; letter-spacing:.02em;
+    box-shadow:0 6px 18px rgba(0,0,0,.22);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px;
+  }
+  [data-theme="dim"] .mark{background:#EAF0F6; color:#080E13}
+  .brand h1{margin:0; font-size:17px; font-weight:900; letter-spacing:-.03em}
+  .brand h1 span{font-weight:400; opacity:.7; font-size:13px; letter-spacing:0}
+  .brand p{margin:0; font-size:12px; color:var(--muted)}
+  .top-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--line-strong); background:var(--panel); border-radius:999px;
+    padding:7px 12px; font-size:12.5px; color:var(--ink-2)
+  }
+  .pill b{font-weight:800}
+  .pill .dot{width:7px; height:7px; border-radius:50%; background:var(--amber)}
+  .icon-btn{
+    width:36px; height:36px; border-radius:999px; border:1px solid var(--line-strong);
+    background:var(--panel); display:grid; place-items:center; cursor:pointer; font-size:15px;
+    transition:.15s;
+  }
+  .icon-btn:hover{transform:translateY(-1px)}
+  .lang-seg{display:flex; background:var(--paper-2); border:1px solid var(--line-strong); border-radius:999px; padding:3px; gap:3px}
+  .lang-seg button{border:0; background:transparent; padding:6px 11px; border-radius:999px; font:800 12px Vazirmatn; cursor:pointer; color:var(--muted)}
+  .lang-seg button.active{background:var(--ink); color:var(--paper); box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  [data-theme="dim"] .lang-seg button.active{background:#EAF0F6; color:#080E13}
+  .hero{padding:22px 0 8px}
+  .hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:18px; align-items:end}
+  @media(max-width:860px){ .hero-grid{grid-template-columns:1fr} }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:11px; letter-spacing:.14em; font-weight:800; color:var(--amber);
+    text-transform:uppercase;
+  }
+  .eyebrow::before{content:""; width:22px; height:2px; background:var(--amber); border-radius:99px}
+  .hero h2{margin:8px 0 10px; font-size:clamp(28px, 4vw, 42px); line-height:1.05; letter-spacing:-.03em; font-weight:900;}
+  .hero h2 em{font-style:normal; background:linear-gradient(90deg, var(--amber), #F0C27A); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .hero p{margin:0; color:var(--ink-2); font-size:14.5px; max-width:52ch; opacity:.9}
+  .hero-card{
+    background:linear-gradient(135deg, #142A22 0%, #0F1F1A 100%); color:#E8F0E9; border-radius:var(--radius); padding:16px 16px 14px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.06);
+  }
+  [data-theme="dim"] .hero-card{background:linear-gradient(135deg, #132820 0%, #0B1A15 100%)}
+  .hero-card::after{
+    content:""; position:absolute; inset:auto -40px -40px auto; width:180px; height:180px;
+    background:radial-gradient(closest-side, rgba(232,168,74,.22), transparent 70%); pointer-events:none;
+  }
+  .hero-card h3{margin:0 0 8px; font-size:13px; letter-spacing:.08em; opacity:.9}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .step{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px 11px}
+  .step strong{display:block; font-size:12px}
+  .step span{font-size:11.5px; opacity:.78; line-height:1.5}
+  .step .n{font-family:ui-monospace,monospace; font-size:11px; color:var(--amber); font-weight:800}
+  .controls{
+    margin:16px 0 14px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 6px 18px rgba(0,0,0,.06)
+  }
+  .ctrl{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .switch{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--paper-2); border:1px solid var(--line-strong); border-radius:999px; padding:6px 8px 6px 6px;
+  }
+  .switch input{appearance:none; width:42px; height:26px; background:var(--panel); border:1px solid var(--line-strong); border-radius:999px; position:relative; cursor:pointer; transition:.2s; flex:0 0 auto}
+  .switch input::after{content:""; position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; background:var(--ink); transition:.2s; box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  [data-theme="dim"] .switch input::after{background:#EAF0F6}
+  .switch input:checked{background:var(--amber); border-color:var(--amber)}
+  .switch input:checked::after{transform:translateX(-16px); background:#fff}
+  html[dir="ltr"] .switch input::after{right:auto; left:2px}
+  html[dir="ltr"] .switch input:checked::after{transform:translateX(16px)}
+  .switch label{font-size:13px; font-weight:700; cursor:pointer; user-select:none; color:var(--ink)}
+  .switch small{font-size:11px; color:var(--muted); font-weight:500}
+  .seg{display:flex; background:var(--paper-2); border:1px solid var(--line-strong); border-radius:999px; padding:3px; gap:3px}
+  .seg button{border:0; background:transparent; padding:7px 12px; border-radius:999px; font:700 12.5px Vazirmatn; cursor:pointer; color:var(--muted)}
+  .seg button.active{background:var(--ink); color:var(--paper); box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  [data-theme="dim"] .seg button.active{background:#EAF0F6; color:#080E13}
+  .btn{
+    appearance:none; border:1px solid var(--ink); background:var(--ink); color:var(--paper);
+    padding:9px 14px; border-radius:999px; font:800 13px Vazirmatn; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px; transition:.15s;
+  }
+  [data-theme="dim"] .btn{background:#EAF0F6; color:#080E13; border-color:#EAF0F6}
+  .btn:hover{transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,0,0,.16)}
+  .btn:active{transform:none}
+  .btn.ghost{background:var(--panel); color:var(--ink); border-color:var(--line-strong)}
+  .btn.amber{background:var(--amber); border-color:var(--amber-2); color:#1A1206}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none}
+  .spacer{flex:1}
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:stretch; margin-bottom:18px}
+  @media(max-width:900px){ .panels{grid-template-columns:1fr} .panel{order:unset !important} }
+  /* keep paste left visually in both directions: input order 1, output order 2 (left->right grid) but with RTL we force ltr grid */
+  .panels{direction:ltr}
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+    display:flex; flex-direction:column; min-height:520px; box-shadow:var(--shadow)
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:12px 14px; border-bottom:1px solid var(--line); background:var(--panel-2);
+  }
+  .panel-head h3{margin:0; font-size:13px; font-weight:900; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; color:var(--ink)}
+  .panel-head h3 i{width:8px; height:8px; border-radius:50%; background:var(--amber); display:inline-block; box-shadow:0 0 0 6px rgba(217,140,43,.14)}
+  .head-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .mini{
+    border:1px solid var(--line-strong); background:var(--panel); border-radius:999px; padding:7px 10px;
+    font:700 12px Vazirmatn; cursor:pointer; display:inline-flex; align-items:center; gap:6px; color:var(--ink)
+  }
+  .mini:hover{background:var(--paper-2)}
+  .stats{font:600 11px ui-monospace,monospace; color:var(--muted); background:var(--paper-2); border:1px solid var(--line); padding:6px 8px; border-radius:999px}
+  .input-wrap{position:relative; flex:1; display:flex; flex-direction:column; min-height:0}
+  .editable{
+    flex:1; min-height:420px; padding:16px 14px; outline:none; overflow:auto;
+    font-size:14px; line-height:1.9; color:var(--ink-2);
+  }
+  html[dir="rtl"] .editable{direction:rtl; text-align:right}
+  html[dir="ltr"] .editable{direction:ltr; text-align:left}
+  .editable:empty:before{
+    content:attr(data-placeholder);
+    color:var(--muted); pointer-events:none; display:block;
+    font-size:13.5px; line-height:1.8; opacity:.7;
+  }
+  .editable *{max-width:100%}
+  .editable h1,.editable h2,.editable h3{font-weight:900; line-height:1.3; margin:.6em 0 .3em; color:var(--ink)}
+  .editable a{color:var(--amber); text-decoration:underline; text-underline-offset:3px}
+  .editable blockquote{border-inline-start:3px solid var(--amber); margin:10px 0; padding:6px 12px; background:var(--paper-2); border-radius:10px}
+  .editable pre{background:var(--code-bg); color:var(--code-fg); padding:12px; border-radius:12px; overflow:auto; direction:ltr; text-align:left}
+  .editable code{background:var(--paper-2); border:1px solid var(--line); padding:.1em .35em; border-radius:6px; font-family:ui-monospace,monospace; font-size:12.5px}
+  .editable table{border-collapse:collapse; width:100%; margin:10px 0; font-size:13px}
+  .editable th,.editable td{border:1px solid var(--line-strong); padding:6px 8px; text-align:start}
+  .editable th{background:var(--paper-2)}
+  .noise-badge{
+    position:absolute; inset-inline-start:12px; bottom:12px; background:var(--ink); color:var(--paper); font:700 11px Vazirmatn;
+    padding:6px 9px; border-radius:999px; display:none; align-items:center; gap:6px; box-shadow:0 8px 18px rgba(0,0,0,.18)
+  }
+  [data-theme="dim"] .noise-badge{background:#EAF0F6; color:#080E13}
+  .noise-badge.show{display:inline-flex}
+  .output-wrap{flex:1; display:flex; flex-direction:column; min-height:0; position:relative}
+  .output{
+    flex:1; width:100%; min-height:420px; border:0; outline:none; resize:none;
+    padding:14px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.8px; line-height:1.75;
+    background:var(--code-bg); color:var(--code-fg); direction:ltr; text-align:left; unicode-bidi:plaintext;
+  }
+  .output:focus{box-shadow:inset 0 0 0 2px rgba(217,140,43,.35)}
+  .preview{
+    display:none; flex:1; padding:14px; overflow:auto; background:var(--code-bg); color:var(--code-fg); font-size:13.5px; line-height:1.8;
+  }
+  .preview *{max-width:100%}
+  .preview h1,.preview h2,.preview h3{color:#fff; font-weight:900}
+  .preview a{color:#F0B429}
+  .preview code{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); padding:.15em .35em; border-radius:6px; font-family:ui-monospace,monospace}
+  .preview pre{background:#0A0E13; border:1px solid rgba(255,255,255,.08); padding:12px; border-radius:12px; overflow:auto}
+  .preview blockquote{border-left:3px solid var(--amber); margin:10px 0; padding:6px 12px; background:rgba(255,255,255,.05); border-radius:0 10px 10px 0}
+  .preview table{border-collapse:collapse; width:100%}
+  .preview th,.preview td{border:1px solid rgba(255,255,255,.14); padding:6px 8px; text-align:left}
+  .preview th{background:rgba(255,255,255,.06)}
+  .connector{
+    display:none; align-items:center; justify-content:center; gap:8px; margin:2px 0;
+    font:800 11px ui-monospace,monospace; letter-spacing:.08em; color:var(--muted)
+  }
+  @media(max-width:900px){ .connector{display:flex} }
+  .arrow{width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--paper); font-size:14px}
+  [data-theme="dim"] .arrow{background:#EAF0F6; color:#080E13}
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(12px);
+    background:var(--ink); color:var(--paper); padding:10px 14px; border-radius:999px; font:700 13px Vazirmatn;
+    opacity:0; pointer-events:none; transition:.22s; box-shadow:0 12px 28px rgba(0,0,0,.22); z-index:50;
+    display:flex; align-items:center; gap:8px;
+  }
+  [data-theme="dim"] .toast{background:#EAF0F6; color:#080E13}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .foot{padding:14px 0 22px; color:var(--muted); font-size:12px; display:flex; gap:12px; flex-wrap:wrap; justify-content:space-between; align-items:center; border-top:1px dashed var(--line); margin-top:6px}
+  .foot a{color:var(--ink); font-weight:800; text-decoration:none; border-bottom:1px solid var(--line-strong); padding-bottom:1px}
+  .foot a:hover{color:var(--amber); border-color:var(--amber)}
+  .creator{display:inline-flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); padding:6px 10px 6px 6px; border-radius:999px}
+  .creator img{width:22px; height:22px; border-radius:50%; object-fit:cover; background:var(--paper-2); border:1px solid var(--line)}
+  .kbd{font-family:ui-monospace,monospace; background:var(--panel); border:1px solid var(--line-strong); border-bottom-width:2px; padding:1px 6px; border-radius:6px; font-size:11px; color:var(--ink)}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="mark">MD</div>
+        <div>
+          <h1 data-i18n="brand_title">samimi Markdown</h1>
+          <p data-i18n="brand_sub">Paste messy content → clean Markdown</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill"><span class="dot"></span> <b>offline</b> · <span data-i18n="pill_offline">runs in browser</span></span>
+        <span class="pill"><span data-i18n="pill_md">output</span> <b>.md</b></span>
+        <div class="lang-seg" role="tablist" aria-label="Language">
+          <button type="button" id="btnEn" class="active">EN</button>
+          <button type="button" id="btnFa">FA</button>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme">◐</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Paste → Clean → Markdown</div>
+          <h2 data-i18n="hero_title">Paste anything,<br><em>get Markdown.</em></h2>
+          <p data-i18n="hero_desc">Copy a messy article, doc, or a page full of banners and footers. The toggleable noise filter strips the clutter — the right pane is ready to copy or download as <b>.md</b>.</p>
+        </div>
+        <div class="hero-card">
+          <h3 data-i18n="steps_title">Three quick steps</h3>
+          <div class="steps">
+            <div class="step"><div class="n">01</div><strong data-i18n="step1_t">Paste</strong><span data-i18n="step1_d">Ctrl+V into the left pane — HTML is preserved</span></div>
+            <div class="step"><div class="n">02</div><strong data-i18n="step2_t">Filter</strong><span data-i18n="step2_d">Toggle “Noise filter” on / off</span></div>
+            <div class="step"><div class="n">03</div><strong data-i18n="step3_t">Export</strong><span data-i18n="step3_d">Copy or download Markdown</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="ctrl">
+        <div class="switch" id="noiseWrap" title="Smart noise filter — when off, raw text is converted without filtering">
+          <input type="checkbox" id="noiseToggle" checked>
+          <label for="noiseToggle"><span data-i18n="noise_label">Noise filter</span> <small id="noiseInfo">on</small></label>
+        </div>
+        <div class="seg" role="tablist" aria-label="Output view">
+          <button type="button" id="tabRaw" class="active" data-i18n="tab_raw">Markdown text</button>
+          <button type="button" id="tabPreview" data-i18n="tab_preview">Preview</button>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="ctrl">
+        <button class="btn ghost" id="btnClear" type="button" data-i18n="btn_clear">Clear</button>
+        <button class="btn ghost" id="btnSample" type="button" data-i18n="btn_sample">Messy sample</button>
+      </div>
+    </div>
+
+    <div class="panels">
+      <!-- INPUT on LEFT (visual left because panels is ltr) -->
+      <section class="panel panel-input" aria-label="Paste">
+        <div class="panel-head">
+          <h3><i></i> <span data-i18n="panel_input">Paste</span></h3>
+          <div class="head-actions">
+            <span class="stats" id="inStats">0 chars</span>
+            <button class="mini" id="btnPaste" type="button" data-i18n="btn_paste">📋 Paste from clipboard</button>
+          </div>
+        </div>
+        <div class="input-wrap">
+          <div id="editable" class="editable" contenteditable="true" data-placeholder="Paste here — Ctrl+V
+
+You can drop a full article, scattered paragraphs or copied HTML. With Noise filter on, banners, nav, share/newsletter/cookie and footers are removed."></div>
+          <div class="noise-badge" id="noiseBadge">🧹 <span id="noiseCount">0</span> <span data-i18n="noise_removed">noise lines removed</span></div>
+        </div>
+      </section>
+
+      <div class="connector"><span class="arrow">→</span> <span data-i18n="live">live convert</span></div>
+
+      <!-- OUTPUT on RIGHT -->
+      <section class="panel panel-output" aria-label="Markdown output">
+        <div class="panel-head">
+          <h3><i style="background:var(--ink)"></i> <span data-i18n="panel_output">Markdown output</span></h3>
+          <div class="head-actions">
+            <span class="stats" id="outStats">0 lines · 0 chars</span>
+            <button class="mini" id="btnCopy" type="button" data-i18n="btn_copy">⎘ Copy</button>
+            <button class="btn amber" id="btnDownload" type="button" data-i18n="btn_download">⬇ Download .md</button>
+          </div>
+        </div>
+        <div class="output-wrap">
+          <textarea id="output" class="output" placeholder="# Title
+Clean Markdown appears here…
+
+- lists
+- links [like this](https://example.com)
+- tables are preserved
+" spellcheck="false"></textarea>
+          <div id="preview" class="preview"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="foot">
+      <div><span data-i18n="foot_shortcuts">Shortcuts:</span> <span class="kbd">Ctrl</span> + <span class="kbd">V</span> <span data-i18n="foot_paste">paste</span> · <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">C</span> <span data-i18n="foot_copy">copy output</span> · <span class="kbd">Ctrl</span> + <span class="kbd">S</span> <span data-i18n="foot_dl">download</span> · <span data-i18n="foot_note">all offline — nothing sent to server</span></div>
+      <div class="creator">
+        <span data-i18n="built_by">Built by</span> <a href="https://x.com/hassan_samimi" target="_blank" rel="noopener">samimi</a>
+        <a href="https://x.com/hassan_samimi" target="_blank" rel="noopener" aria-label="samimi on X" style="border:0; padding:0; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--ink); color:var(--paper); font:800 11px ui-monospace,monospace; text-decoration:none">𝕏</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">✓ done</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const editable = $('#editable');
+const output = $('#output');
+const preview = $('#preview');
+const noiseToggle = $('#noiseToggle');
+const noiseInfo = $('#noiseInfo');
+const noiseBadge = $('#noiseBadge');
+const noiseCountEl = $('#noiseCount');
+const inStats = $('#inStats');
+const outStats = $('#outStats');
+const toast = $('#toast');
+const tabRaw = $('#tabRaw');
+const tabPreview = $('#tabPreview');
+const btnEn = $('#btnEn');
+const btnFa = $('#btnFa');
+const themeBtn = $('#themeBtn');
+
+let lastNoiseRemoved = 0;
+let currentLang = 'en';
+
+// ——— i18n
+const dict = {
+  en: {
+    brand_title: 'samimi Markdown',
+    brand_sub: 'Paste messy content → clean Markdown',
+    pill_offline: 'runs in browser',
+    pill_md: 'output',
+    hero_title: 'Paste anything,<br><em>get Markdown.</em>',
+    hero_desc: 'Copy a messy article, doc, or a page full of banners and footers. The toggleable noise filter strips the clutter — the right pane is ready to copy or download as <b>.md</b>.',
+    steps_title: 'Three quick steps',
+    step1_t: 'Paste',
+    step1_d: 'Ctrl+V into the left pane — HTML is preserved',
+    step2_t: 'Filter',
+    step2_d: 'Toggle “Noise filter” on / off',
+    step3_t: 'Export',
+    step3_d: 'Copy or download Markdown',
+    noise_label: 'Noise filter',
+    tab_raw: 'Markdown text',
+    tab_preview: 'Preview',
+    btn_clear: 'Clear',
+    btn_sample: 'Messy sample',
+    panel_input: 'Paste',
+    panel_output: 'Markdown output',
+    btn_paste: '📋 Paste from clipboard',
+    btn_copy: '⎘ Copy',
+    btn_download: '⬇ Download .md',
+    noise_removed: 'noise lines removed',
+    live: 'live convert',
+    foot_shortcuts: 'Shortcuts:',
+    foot_paste: 'paste',
+    foot_copy: 'copy output',
+    foot_dl: 'download',
+    foot_note: 'all offline — nothing sent to server',
+    built_by: 'Built by',
+    placeholder_input: 'Paste here — Ctrl+V\n\nYou can drop a full article, scattered paragraphs or copied HTML. With Noise filter on, banners, nav, share/newsletter/cookie and footers are removed.',
+    placeholder_output: '# Title\nClean Markdown appears here…\n\n- lists\n- links [like this](https://example.com)\n- tables are preserved\n',
+    toast_copied: 'Markdown copied ✓',
+    toast_downloaded: 'Downloaded — ',
+    toast_pasted: 'Pasted from clipboard',
+    toast_clipboard_blocked: 'Clipboard blocked — press Ctrl+V',
+    toast_empty_copy: 'Nothing to copy',
+    toast_empty_dl: 'Output is empty',
+    toast_sample: 'Messy sample loaded',
+    on: 'on',
+    off: 'off',
+    chars: 'chars',
+    lines: 'lines',
+  },
+  fa: {
+    brand_title: 'samimi Markdown',
+    brand_sub: 'کپیِ به‌هم‌ریخته → Markdown تمیز',
+    pill_offline: 'همه‌چیز در مرورگر',
+    pill_md: 'خروجی',
+    hero_title: 'هر چیزی را <em>بچسبان</em>،<br>مارک‌داون تحویل بگیر.',
+    hero_desc: 'از یک مقاله، داک یا صفحه‌ی پر از بنر و فوتر کپی کن. نویزگیرِ قابل خاموش‌شدن اضافات را می‌گیرد؛ پنلِ سمت راست آماده‌ی کپی یا دانلود <b>.md</b> است.',
+    steps_title: 'سه قدمِ سریع',
+    step1_t: 'جای‌گذاری',
+    step1_d: 'Ctrl+V داخل کادرِ چپ — HTML هم حفظ می‌شود',
+    step2_t: 'نویزگیری',
+    step2_d: 'سوییچ «نویزگیر» را روشن/خاموش کن',
+    step3_t: 'برداشت',
+    step3_d: 'کپی یا دانلودِ Markdown',
+    noise_label: 'نویزگیر',
+    tab_raw: 'متنِ Markdown',
+    tab_preview: 'پیش‌نمایش',
+    btn_clear: 'پاک‌سازی',
+    btn_sample: 'نمونه‌ی شلوغ',
+    panel_input: 'جای‌گذاری',
+    panel_output: 'خروجی Markdown',
+    btn_paste: '📋 جای‌گذاری از کلیپ‌بورد',
+    btn_copy: '⎘ کپی',
+    btn_download: '⬇ دانلود .md',
+    noise_removed: 'خطِ نویز حذف شد',
+    live: 'تبدیلِ زنده',
+    foot_shortcuts: 'میانبرها:',
+    foot_paste: 'جای‌گذاری',
+    foot_copy: 'کپیِ خروجی',
+    foot_dl: 'دانلود',
+    foot_note: 'بدون ارسال به سرور',
+    built_by: 'ساخته‌شده توسط',
+    placeholder_input: 'اینجا بچسبان — Ctrl+V\n\nمی‌توانی یک مقاله‌ی کامل، چند پاراگرافِ پراکنده یا حتی HTML کپی‌شده را بیندازی. با روشن‌بودن «نویزگیر»، بنرها، منوها، «اشتراک‌گذاری»، «خبرنامه»، «کوکی» و فوترها حذف می‌شوند.',
+    placeholder_output: '# عنوان\nمتنِ مارک‌داونِ تمیز اینجا ظاهر می‌شود…\n\n- لیست‌ها\n- لینک‌ها [مثل این](https://example.com)\n- جدول‌ها حفظ می‌شوند\n',
+    toast_copied: 'Markdown کپی شد ✓',
+    toast_downloaded: 'دانلود شد — ',
+    toast_pasted: 'از کلیپ‌بورد چسبانده شد',
+    toast_clipboard_blocked: 'دسترسی به کلیپ‌بورد مسدود است — Ctrl+V بزن',
+    toast_empty_copy: 'چیزی برای کپی نیست',
+    toast_empty_dl: 'خروجی خالی است',
+    toast_sample: 'نمونه‌ی شلوغ بارگذاری شد',
+    on: 'فعال',
+    off: 'خاموش',
+    chars: 'کاراکتر',
+    lines: 'خط',
+  }
+};
+
+function applyLang(lang){
+  currentLang = lang;
+  const d = dict[lang];
+  document.documentElement.lang = lang === 'fa' ? 'fa' : 'en';
+  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  // keep panels visually left=paste (panels is always ltr), but hero etc follows dir via page dir
+  btnEn.classList.toggle('active', lang==='en');
+  btnFa.classList.toggle('active', lang==='fa');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(d[key] !== undefined){
+      // allow HTML in some keys (hero_title, hero_desc)
+      if(key==='hero_title' || key==='hero_desc') el.innerHTML = d[key];
+      else el.textContent = d[key];
+    }
+  });
+  editable.setAttribute('data-placeholder', d.placeholder_input);
+  output.placeholder = d.placeholder_output;
+  document.title = lang==='fa' ? 'samimi Markdown — کپی را تمیز به Markdown تبدیل کن' : 'samimi Markdown — Paste to clean Markdown';
+  updateStats();
+  updateNoiseBadge();
+  try{ localStorage.setItem('samimi_md_lang', lang); }catch(e){}
+}
+
+btnEn.addEventListener('click', ()=> applyLang('en'));
+btnFa.addEventListener('click', ()=> applyLang('fa'));
+
+// ——— Theme
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  themeBtn.textContent = t==='dim' ? '☾' : '☀';
+  themeBtn.title = t==='dim' ? 'Switch to light' : 'Switch to dim';
+  try{ localStorage.setItem('samimi_md_theme', t); }catch(e){}
+}
+themeBtn.addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur==='dim' ? 'light' : 'dim');
+});
+
+// init lang/theme from storage (defaults: en, dim)
+try{
+  const savedLang = localStorage.getItem('samimi_md_lang');
+  const savedTheme = localStorage.getItem('samimi_md_theme');
+  if(savedTheme) applyTheme(savedTheme); else applyTheme('dim');
+  if(savedLang) applyLang(savedLang); else applyLang('en');
+}catch(e){
+  applyTheme('dim'); applyLang('en');
+}
+
+// ——— Toast
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toast.classList.remove('show'), 1800);
+}
+
+// ——— Stats
+function updateStats(){
+  const t = editable.innerText || '';
+  const d = dict[currentLang];
+  inStats.textContent = `${t.length.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${d.chars}`;
+  const o = output.value || '';
+  const lines = o ? o.split('\n').length : 0;
+  outStats.textContent = `${lines.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${d.lines} · ${o.length.toLocaleString(currentLang==='fa'?'fa-IR':'en-US')} ${d.chars}`;
+}
+
+// ——— Noise filter
+const NOISE_LINE_RE = [
+  /^(اشتراک|خبرنامه|دنبال.*کنید|ما را دنبال کنید)/i,
+  /^(share|follow us|subscribe|newsletter|cookie|advertisement)/i,
+  /^(مرتبط|مطالب مرتبط|بیشتر بخوانید|ادامه مطلب)/i,
+  /^(دیدگاه|نظرات|ثبت دیدگاه|leave a (comment|reply))/i,
+  /^(تبلیغات|آگهی|sponsored)/i,
+  /^(کپی رایت|©|all rights reserved|حقوق.*محفوظ)/i,
+  /^(منو|فهرست|navigation|breadcrumb)/i,
+  /^(پرش به|skip to)/i,
+  /^(خواندن.*دقیقه|reading time)/i,
+];
+const NOISE_CONTAINS_RE = [
+  /کوکی|رضایت.*کوکی|پذیرش کوکی/i,
+  /خبرنامه.*عضویت|عضویت.*خبرنامه/i,
+  /ما را در.*دنبال کنید/i,
+  /اشتراک.*گذاری/i,
+  /accept (all )?cookies/i,
+  /subscribe.*newsletter/i,
+  /share (on|this)|follow us on/i,
+  /related (articles|posts)/i,
+  /advertisement/i,
+];
+function isNoiseLine(line){
+  const s = line.trim();
+  if(!s) return false;
+  if(s.length < 3) return false;
+  if(s.length < 22 && /^(خانه|تماس|درباره|وبلاگ|محصولات|خدمات|ورود|ثبت.?نام|home|about|contact|login|sign ?up)$/i.test(s)) return true;
+  for(const re of NOISE_LINE_RE) if(re.test(s)) return true;
+  for(const re of NOISE_CONTAINS_RE) if(re.test(s) && s.length < 80) return true;
+  if(/^(توییتر|اینستاگرام|تلگرام|لینکدین|فیسبوک|twitter|instagram|telegram|facebook|linkedin)$/i.test(s)) return true;
+  return false;
+}
+function applyNoiseFilterToDom(root){
+  const sel = 'nav, header, footer, aside, [role="navigation"], [role="banner"], [role="contentinfo"], .cookie, .cookies, .newsletter, .subscribe, .share, .social-share, .ad, .ads, .advertisement, .related, .related-posts, .comments, .comment-form';
+  let removed = 0;
+  try{ root.querySelectorAll(sel).forEach(el=>{ el.remove(); removed++; }); }catch(e){}
+  root.querySelectorAll('div,section,p').forEach(el=>{
+    const t = (el.innerText||'').trim();
+    if(t && t.length < 90 && isNoiseLine(t) && el.children.length===0){
+      el.remove(); removed++;
+    }
+  });
+  return removed;
+}
+function applyNoiseFilterToLines(md){
+  const lines = md.split('\n');
+  let kept = [];
+  let removed = 0;
+  for(const line of lines){
+    const trimmed = line.trim();
+    if(/^(#{1,6}\s|>\s|[-*]\s|\d+\.\s|\|.+\||```|---)/.test(trimmed)){
+      const content = trimmed.replace(/^(#{1,6}\s|>\s|[-*]\s|\d+\.\s)/,'').trim();
+      if(content && isNoiseLine(content)){ removed++; continue; }
+      kept.push(line); continue;
+    }
+    if(!trimmed){ kept.push(line); continue; }
+    if(isNoiseLine(trimmed)){ removed++; continue; }
+    kept.push(line);
+  }
+  let out = kept.join('\n').replace(/\n{3,}/g, '\n\n');
+  out = out.replace(/^\n+|\n+$/g,'');
+  return { text: out, removed };
+}
+
+// ——— HTML → Markdown
+function htmlToMarkdown(root){
+  function escText(s){ return s.replace(/\\/g,'\\\\'); }
+  function walk(node, ctx){
+    if(node.nodeType===3){
+      let t = node.nodeValue || '';
+      if(ctx.inPre) return escText(t);
+      t = t.replace(/\s+/g,' ');
+      return t;
+    }
+    if(node.nodeType!==1) return '';
+    const tag = node.tagName.toLowerCase();
+    if(tag==='script' || tag==='style' || tag==='noscript') return '';
+    if(tag==='br') return '  \n';
+    if(tag==='hr') return '\n\n---\n\n';
+    if(/^h[1-6]$/.test(tag)){
+      const level = parseInt(tag[1],10);
+      const inner = childrenMarkdown(node, ctx).trim().replace(/\s+/g,' ');
+      if(!inner) return '';
+      return `\n\n${'#'.repeat(level)} ${inner}\n\n`;
+    }
+    if(tag==='p' || tag==='div' || tag==='section' || tag==='article'){
+      const inner = childrenMarkdown(node, ctx).trim();
+      if(!inner) return '';
+      return `\n\n${inner}\n\n`;
+    }
+    if(tag==='blockquote'){
+      const inner = childrenMarkdown(node, ctx).trim();
+      if(!inner) return '';
+      const quoted = inner.split('\n').map(l=> `> ${l}`.trimEnd()).join('\n');
+      return `\n\n${quoted}\n\n`;
+    }
+    if(tag==='ul'){
+      const items = Array.from(node.children).filter(c=>c.tagName && c.tagName.toLowerCase()==='li');
+      if(!items.length){
+        const inner = childrenMarkdown(node, ctx).trim();
+        return inner ? `\n\n${inner}\n\n` : '';
+      }
+      let out = '\n\n';
+      for(const li of items){
+        const txt = childrenMarkdown(li, {...ctx, inList:true}).trim().replace(/\n+/g,' ');
+        if(txt) out += `- ${txt}\n`;
+      }
+      out += '\n';
+      return out;
+    }
+    if(tag==='ol'){
+      const items = Array.from(node.children).filter(c=>c.tagName && c.tagName.toLowerCase()==='li');
+      let out = '\n\n';
+      let n=1;
+      for(const li of items){
+        const txt = childrenMarkdown(li, {...ctx, inList:true}).trim().replace(/\n+/g,' ');
+        if(txt) out += `${n}. ${txt}\n`;
+        n++;
+      }
+      out += '\n';
+      return out;
+    }
+    if(tag==='li'){ return childrenMarkdown(node, ctx).trim() + '\n'; }
+    if(tag==='a'){
+      const href = node.getAttribute('href') || '';
+      const inner = childrenMarkdown(node, ctx).trim().replace(/\s+/g,' ');
+      if(!inner) return '';
+      if(href && href!=='#' && !href.startsWith('javascript:')){
+        return `[${inner}](${href.trim()})`;
+      }
+      return inner;
+    }
+    if(tag==='strong' || tag==='b'){
+      const inner = childrenMarkdown(node, ctx).trim();
+      if(!inner) return '';
+      if(inner.startsWith('**') && inner.endsWith('**')) return inner;
+      return `**${inner}**`;
+    }
+    if(tag==='em' || tag==='i'){
+      const inner = childrenMarkdown(node, ctx).trim();
+      if(!inner) return '';
+      if(inner.startsWith('*') && inner.endsWith('*')) return inner;
+      return `*${inner}*`;
+    }
+    if(tag==='code'){
+      if(ctx.inPre) return node.textContent || '';
+      const inner = (node.textContent||'').trim();
+      if(!inner) return '';
+      if(inner.includes('`')) return ` ``${inner}`` `;
+      return `\`${inner}\``;
+    }
+    if(tag==='pre'){
+      const codeEl = node.querySelector('code');
+      const txt = codeEl ? (codeEl.textContent||'') : (node.textContent||'');
+      const lang = (codeEl && codeEl.className.match(/language-(\w+)/)?.[1]) || '';
+      const clean = txt.replace(/\n+$/,'');
+      if(!clean.trim()) return '';
+      return `\n\n\`\`\`${lang}\n${clean}\n\`\`\`\n\n`;
+    }
+    if(tag==='img'){
+      const alt = (node.getAttribute('alt')||'').trim() || 'image';
+      const src = (node.getAttribute('src')||'').trim();
+      if(!src) return '';
+      return `![${alt}](${src})`;
+    }
+    if(tag==='table'){ return tableToMarkdown(node); }
+    if(tag==='tr' || tag==='tbody' || tag==='thead' || tag==='tfoot'){ return childrenMarkdown(node, ctx); }
+    if(tag==='th' || tag==='td'){ return childrenMarkdown(node, ctx) + ' | '; }
+    if(tag==='span' || tag==='small' || tag==='abbr' || tag==='cite'){ return childrenMarkdown(node, ctx); }
+    return childrenMarkdown(node, ctx);
+  }
+  function childrenMarkdown(node, ctx){
+    let out='';
+    for(const child of Array.from(node.childNodes)){
+      const nextCtx = (node.tagName && node.tagName.toLowerCase()==='pre') ? {...ctx, inPre:true} : ctx;
+      out += walk(child, nextCtx);
+    }
+    return out;
+  }
+  function tableToMarkdown(table){
+    const rows = Array.from(table.querySelectorAll('tr'));
+    if(!rows.length) return '';
+    const data = rows.map(tr=> Array.from(tr.querySelectorAll('th,td')).map(c=> (c.innerText||'').trim().replace(/\|/g,'\\|').replace(/\n/g,' ')));
+    if(!data.length || !data[0].length) return '';
+    const cols = Math.max(...data.map(r=>r.length));
+    data.forEach(r=>{ while(r.length<cols) r.push(''); });
+    const header = data[0];
+    let out = '\n\n';
+    out += '| ' + header.join(' | ') + ' |\n';
+    out += '| ' + header.map(()=> '---').join(' | ') + ' |\n';
+    for(let i=1;i<data.length;i++) out += '| ' + data[i].join(' | ') + ' |\n';
+    out += '\n';
+    return out;
+  }
+  let md = walk(root, {inPre:false, inList:false});
+  md = md.replace(/[ \t]+\n/g,'\n');
+  md = md.replace(/\n{3,}/g,'\n\n');
+  md = md.replace(/^\n+|\n+$/g,'');
+  md = md.replace(/\*\* \*\*/g,'');
+  return md;
+}
+function plainTextToMarkdown(text){
+  const lines = text.split('\n');
+  let out = [];
+  for(let line of lines){
+    const t = line.trimEnd();
+    if(!t.trim()){ out.push(''); continue; }
+    if(/^#{1,6}\s/.test(t.trim())){ out.push(t.trim()); continue; }
+    if(/^[-•*]\s+/.test(t.trim())){ out.push(`- ${t.trim().replace(/^[-•*]\s+/, '')}`); continue; }
+    if(/^\d+[.)]\s+/.test(t.trim())){ const m=t.trim().match(/^(\d+)[.)]\s+(.*)/); out.push(`${m[1]}. ${m[2]}`); continue; }
+    out.push(t);
+  }
+  let md = out.join('\n');
+  md = md.replace(/\n{3,}/g,'\n\n');
+  return md.trim();
+}
+
+// ——— Main conversion
+function convert(){
+  const hasHtml = editable.querySelector('*') !== null;
+  let md = '';
+  let removedDom = 0;
+  if(hasHtml){
+    const clone = editable.cloneNode(true);
+    if(noiseToggle.checked) removedDom = applyNoiseFilterToDom(clone);
+    md = htmlToMarkdown(clone);
+    if(!md.trim()){
+      const txt = editable.innerText || '';
+      md = plainTextToMarkdown(txt);
+    }
+  } else {
+    const txt = editable.innerText || editable.textContent || '';
+    if(!txt.trim()) md='';
+    else md = plainTextToMarkdown(txt);
+  }
+  let removedLines = 0;
+  if(noiseToggle.checked){
+    const res = applyNoiseFilterToLines(md);
+    md = res.text;
+    removedLines = res.removed;
+  }
+  md = md.split('\n').map(l=> l.replace(/[ \t]+$/,'')).join('\n');
+  md = md.replace(/\n{3,}/g,'\n\n').trim();
+  lastNoiseRemoved = removedDom + removedLines;
+  output.value = md;
+  updatePreview();
+  updateStats();
+  updateNoiseBadge();
+}
+function updateNoiseBadge(){
+  const d = dict[currentLang];
+  if(noiseToggle.checked && lastNoiseRemoved>0){
+    noiseCountEl.textContent = lastNoiseRemoved.toLocaleString(currentLang==='fa'?'fa-IR':'en-US');
+    noiseBadge.classList.add('show');
+    noiseBadge.querySelector('[data-i18n="noise_removed"]').textContent = d.noise_removed;
+  } else {
+    noiseBadge.classList.remove('show');
+  }
+  noiseInfo.textContent = noiseToggle.checked ? d.on : d.off;
+}
+function updatePreview(){
+  if(tabPreview.classList.contains('active')){
+    const raw = output.value.trim();
+    if(!raw){ preview.innerHTML = '<span style="opacity:.6">—</span>'; return; }
+    let html = raw
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code)=> `<pre><code>${code}</code></pre>`)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.12)">')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/^######\s(.+)$/gm, '<h6>$1</h6>')
+      .replace(/^#####\s(.+)$/gm, '<h5>$1</h5>')
+      .replace(/^####\s(.+)$/gm, '<h4>$1</h4>')
+      .replace(/^###\s(.+)$/gm, '<h3>$1</h3>')
+      .replace(/^##\s(.+)$/gm, '<h2>$1</h2>')
+      .replace(/^#\s(.+)$/gm, '<h1>$1</h1>')
+      .replace(/^&gt;\s(.+)$/gm, '<blockquote>$1</blockquote>')
+      .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid rgba(255,255,255,.14);margin:12px 0">')
+      .replace(/^\|(.+)\|$/gm, (m)=> m);
+    html = html.replace(/^(?:- .+(?:\n- .+)*)/gm, m=>{
+      const items = m.split('\n').map(l=> l.replace(/^- /,'').trim()).map(t=> `<li>${t}</li>`).join('');
+      return `<ul>${items}</ul>`;
+    });
+    html = html.replace(/^(?:\d+\. .+(?:\n\d+\. .+)*)/gm, m=>{
+      const items = m.split('\n').map(l=> l.replace(/^\d+\.\s/,'').trim()).map(t=> `<li>${t}</li>`).join('');
+      return `<ol>${items}</ol>`;
+    });
+    html = html.split(/\n{2,}/).map(block=>{
+      const t = block.trim();
+      if(!t) return '';
+      if(/^<(h[1-6]|ul|ol|pre|blockquote|hr|table|\|)/.test(t)) return t;
+      if(t.startsWith('|')){
+        const rows = t.split('\n').filter(Boolean);
+        if(rows.length>=2){
+          const th = rows[0].split('|').filter(Boolean).map(s=> s.trim());
+          const body = rows.slice(2).map(r=> r.split('|').filter(Boolean).map(s=> s.trim()));
+          let tbl = '<table><thead><tr>' + th.map(c=> `<th>${c}</th>`).join('') + '</tr></thead><tbody>';
+          for(const r of body) tbl += '<tr>' + r.map(c=> `<td>${c}</td>`).join('') + '</tr>';
+          tbl += '</tbody></table>';
+          return tbl;
+        }
+      }
+      return `<p>${t.replace(/\n/g,'<br>')}</p>`;
+    }).join('\n');
+    preview.innerHTML = html;
+  }
+}
+let convertTimer=null;
+function scheduleConvert(){ clearTimeout(convertTimer); convertTimer = setTimeout(convert, 140); }
+editable.addEventListener('input', scheduleConvert);
+editable.addEventListener('paste', ()=> setTimeout(()=>{ convert(); editable.focus(); }, 30));
+noiseToggle.addEventListener('change', ()=> convert());
+tabRaw.addEventListener('click', ()=>{
+  tabRaw.classList.add('active'); tabPreview.classList.remove('active');
+  output.style.display='block'; preview.style.display='none';
+});
+tabPreview.addEventListener('click', ()=>{
+  tabPreview.classList.add('active'); tabRaw.classList.remove('active');
+  output.style.display='none'; preview.style.display='block';
+  updatePreview();
+});
+output.addEventListener('input', ()=>{ updateStats(); updatePreview(); });
+$('#btnPaste').addEventListener('click', async ()=>{
+  const d = dict[currentLang];
+  try{
+    const text = await navigator.clipboard.readText();
+    if(text){
+      let html='';
+      try{ const items = await navigator.clipboard.read(); for(const it of items){ if(it.types.includes('text/html')){ const b=await it.getType('text/html'); html=await b.text(); break; } } }catch(e){}
+      if(html) editable.innerHTML = html; else editable.innerText = text;
+      convert();
+      showToast(d.toast_pasted);
+    }
+  }catch(e){
+    showToast(d.toast_clipboard_blocked);
+    editable.focus();
+  }
+});
+$('#btnClear').addEventListener('click', ()=>{
+  editable.innerHTML=''; output.value=''; preview.innerHTML=''; lastNoiseRemoved=0;
+  updateStats(); updateNoiseBadge(); updatePreview();
+  editable.focus();
+});
+$('#btnCopy').addEventListener('click', async ()=>{
+  const d = dict[currentLang];
+  const v = output.value;
+  if(!v.trim()){ showToast(d.toast_empty_copy); return; }
+  try{ await navigator.clipboard.writeText(v); showToast(d.toast_copied); }
+  catch(e){ output.focus(); output.select(); document.execCommand('copy'); showToast(d.toast_copied); }
+});
+$('#btnDownload').addEventListener('click', ()=>{
+  const d = dict[currentLang];
+  const v = output.value;
+  if(!v.trim()){ showToast(d.toast_empty_dl); return; }
+  const blob = new Blob([v], {type:'text/markdown;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href=url; a.download=`samimi-markdown-${stamp}.md`; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 800);
+  showToast(d.toast_downloaded + `samimi-markdown-${stamp}.md`);
+});
+$('#btnSample').addEventListener('click', ()=>{
+  const d = dict[currentLang];
+  if(currentLang==='fa'){
+    editable.innerHTML = `
+    <nav>خانه / وبلاگ / تماس</nav>
+    <div style="background:#eee;padding:8px">✉️ عضو خبرنامه شوید — ایمیل خود را وارد کنید</div>
+    <h1>چطور Markdown بنویسیم؟</h1>
+    <p>این یک <strong>راهنمای</strong> کوتاه برای نوشتن <em>مارک‌داون</em> است. <a href="https://commonmark.org">مشاهده مستندات</a></p>
+    <p>Share on Twitter — Follow us on Instagram</p>
+    <h2>لیست‌ها</h2>
+    <ul><li>مورد اول</li><li>مورد دوم با <code>کد</code></li><li>مورد سوم</li></ul>
+    <blockquote>نقل‌قول: «سادگی، نهایتِ پیچیدگی است.»</blockquote>
+    <h2>کد</h2>
+    <pre><code class="language-js">function hello(name){
+  return \`سلام \${name}!\`;
+}</code></pre>
+    <table><thead><tr><th>ویژگی</th><th>وضعیت</th></tr></thead><tbody><tr><td>نویزگیر</td><td>فعال</td></tr><tr><td>کپی</td><td>یک‌کلیک</td></tr></tbody></table>
+    <p>تبلیغات — Sponsored content</p>
+    <p>مطالب مرتبط: آموزش CSS، آموزش HTML</p>
+    <footer>© 2026 — All rights reserved — حریم خصوصی | کوکی‌ها</footer>
+    `;
+  } else {
+    editable.innerHTML = `
+    <nav>Home / Blog / Contact</nav>
+    <div style="background:#eee;padding:8px">✉️ Subscribe to newsletter — enter your email</div>
+    <h1>How to write Markdown</h1>
+    <p>This is a <strong>quick guide</strong> to writing <em>Markdown</em>. <a href="https://commonmark.org">See docs</a></p>
+    <p>Share on Twitter — Follow us on Instagram</p>
+    <h2>Lists</h2>
+    <ul><li>First item</li><li>Second with <code>code</code></li><li>Third item</li></ul>
+    <blockquote>“Simplicity is the ultimate sophistication.”</blockquote>
+    <h2>Code</h2>
+    <pre><code class="language-js">function hello(name){
+  return \`Hello \${name}!\`;
+}</code></pre>
+    <table><thead><tr><th>Feature</th><th>Status</th></tr></thead><tbody><tr><td>Noise filter</td><td>on</td></tr><tr><td>Copy</td><td>one-click</td></tr></tbody></table>
+    <p>Advertisement — Sponsored content</p>
+    <p>Related: CSS tutorial, HTML tutorial</p>
+    <footer>© 2026 — All rights reserved — Privacy | Cookies</footer>
+    `;
+  }
+  convert();
+  showToast(d.toast_sample);
+});
+document.addEventListener('keydown', (e)=>{
+  if((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='c'){ e.preventDefault(); $('#btnCopy').click(); }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); $('#btnDownload').click(); }
+});
+editable.addEventListener('drop', ()=> setTimeout(convert, 50));
+convert();
+editable.focus();
+</script>
+</body>
+</html>
