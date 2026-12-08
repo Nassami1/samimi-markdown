@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>samimi Markdown — Paste to clean Markdown</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
   @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
   :root{
@@ -158,6 +159,7 @@
   .btn:active{transform:none}
   .btn.ghost{background:var(--panel); color:var(--ink); border-color:var(--line-strong)}
   .btn.amber{background:var(--amber); border-color:var(--amber-2); color:#1A1206}
+  .btn.bot-btn{text-decoration:none; padding:7px 13px; font-size:12.5px}
   .btn:disabled{opacity:.45; cursor:not-allowed; transform:none; box-shadow:none}
   .spacer{flex:1}
   .panels{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:stretch; margin-bottom:18px}
@@ -263,6 +265,10 @@
       <div class="top-actions">
         <span class="pill"><span class="dot"></span> <b>offline</b> · <span data-i18n="pill_offline">runs in browser</span></span>
         <span class="pill"><span data-i18n="pill_md">output</span> <b>.md</b></span>
+        <a class="btn amber bot-btn" href="https://t.me/rashadsamimi02_bot" target="_blank" rel="noopener noreferrer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.3-1.2-.8-2.1-1.9-1.7L2.8 9.6c-1.2.5-1.1 2.1.1 2.5l4.4 1.4 1.7 5.3c.3.9 1.5 1.1 2.1.4l2.5-2.7 4.7 3.4c.9.6 2.1.1 2.3-1L21.9 4.6zM9.4 13.1l8.4-5.2c.2-.1.4.2.2.3l-6.9 6.3-.3 3.2-1.4-4.6z"/></svg>
+          <span data-i18n="btn_bot">Telegram Bot</span>
+        </a>
         <div class="lang-seg" role="tablist" aria-label="Language">
           <button type="button" id="btnEn" class="active">EN</button>
           <button type="button" id="btnFa">FA</button>
@@ -391,6 +397,7 @@ const dict = {
     brand_sub: 'Paste messy content → clean Markdown',
     pill_offline: 'runs in browser',
     pill_md: 'output',
+    btn_bot: 'Telegram Bot',
     hero_title: 'Paste anything,<br><em>get Markdown.</em>',
     hero_desc: 'Copy a messy article, doc, or a page full of banners and footers. The toggleable noise filter strips the clutter — the right pane is ready to copy or download as <b>.md</b>.',
     steps_title: 'Three quick steps',
@@ -437,6 +444,7 @@ const dict = {
     brand_sub: 'کپیِ به‌هم‌ریخته → Markdown تمیز',
     pill_offline: 'همه‌چیز در مرورگر',
     pill_md: 'خروجی',
+    btn_bot: 'ربات تلگرام',
     hero_title: 'هر چیزی را <em>بچسبان</em>،<br>مارک‌داون تحویل بگیر.',
     hero_desc: 'از یک مقاله، داک یا صفحه‌ی پر از بنر و فوتر کپی کن. نویزگیرِ قابل خاموش‌شدن اضافات را می‌گیرد؛ پنلِ سمت راست آماده‌ی کپی یا دانلود <b>.md</b> است.',
     steps_title: 'سه قدمِ سریع',
